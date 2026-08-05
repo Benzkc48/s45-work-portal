@@ -14,7 +14,7 @@
 <!-- ไอคอนหน้าจอโฮม: Android/Chrome -->
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#101116">
+<meta name="theme-color" content="#060a08">
 
 <link rel="icon" type="image/png" href="favicon.png">
 
@@ -23,15 +23,15 @@
 
 <style>
   :root{
-    --bg:#101116;
-    --panel:#181a22;
-    --border:#2a2d3a;
-    --amber:#FFB238;
-    --teal:#33D6B0;
-    --text:#EDEBE6;
-    --muted:#8b8fa3;
+    --bg:#060a08;
+    --panel:#0e1512;
+    --border:#1c2b24;
+    --mint:#3EE8A8;
+    --mint-dim:#2BB889;
+    --text:#EAFBF3;
+    --muted:#7c9186;
   }
-  *{box-sizing:border-box;}
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html, body{
     margin:0; padding:0; height:100%; width:100%;
     background:var(--bg);
@@ -42,7 +42,8 @@
   #app{
     display:flex;
     flex-direction:column;
-    height:100%;
+    height:100vh;
+    height:100dvh;
     width:100%;
   }
 
@@ -52,6 +53,9 @@
     flex-shrink:0;
     background:var(--panel);
     border-bottom:1px solid var(--border);
+    padding-top:env(safe-area-inset-top);
+    position:relative;
+    z-index:10;
   }
   .tab-btn{
     flex:1;
@@ -61,14 +65,16 @@
     font-family:'Kanit',sans-serif;
     font-weight:600;
     font-size:14px;
-    padding:14px 10px;
+    padding:16px 10px;
+    min-height:52px;
     cursor:pointer;
+    touch-action:manipulation;
     border-bottom:3px solid transparent;
     transition:color .15s, border-color .15s;
   }
   .tab-btn.active{
-    color:var(--text);
-    border-bottom-color:var(--amber);
+    color:var(--mint);
+    border-bottom-color:var(--mint);
   }
 
   /* --- Panels --- */
@@ -107,7 +113,7 @@
   .spin{
     width:22px; height:22px;
     border:3px solid var(--border);
-    border-top-color:var(--amber);
+    border-top-color:var(--mint);
     border-radius:50%;
     animation:spin .8s linear infinite;
   }
@@ -119,9 +125,10 @@
     align-items:center;
     justify-content:center;
     padding:24px;
+    padding-bottom:calc(24px + env(safe-area-inset-bottom));
     background:
-      radial-gradient(ellipse 900px 500px at 85% 110%, rgba(51,214,176,.08), transparent 60%),
-      radial-gradient(ellipse 700px 400px at 10% -10%, rgba(255,178,56,.07), transparent 60%),
+      radial-gradient(ellipse 900px 500px at 85% 110%, rgba(62,232,168,.10), transparent 60%),
+      radial-gradient(ellipse 700px 400px at 10% -10%, rgba(62,232,168,.06), transparent 60%),
       var(--bg);
   }
   #panel-sheet.active{ display:flex; }
@@ -134,17 +141,19 @@
     border-radius:18px;
     padding:40px 30px;
     text-align:center;
+    box-shadow:0 0 0 1px rgba(62,232,168,.05), 0 20px 60px rgba(0,0,0,.5), 0 0 40px rgba(62,232,168,.06);
   }
   .logo{
     width:88px;
     margin-bottom:20px;
     border-radius:20px;
+    box-shadow:0 0 0 1px var(--border), 0 0 24px rgba(62,232,168,.18);
   }
   .eyebrow{
     font-family:'JetBrains Mono',monospace;
     font-size:11px;
     letter-spacing:2px;
-    color:var(--teal);
+    color:var(--mint);
     margin:0 0 6px;
   }
   h1{
@@ -165,8 +174,8 @@
     justify-content:center;
     gap:8px;
     width:100%;
-    background:var(--teal);
-    color:#06231c;
+    background:var(--mint);
+    color:#04231a;
     text-decoration:none;
     font-family:'Kanit',sans-serif;
     font-weight:700;
@@ -174,9 +183,10 @@
     padding:15px 20px;
     border-radius:10px;
     transition:transform .1s, background .15s;
+    touch-action:manipulation;
   }
-  a.open-btn:hover{ background:#4fe3c3; }
-  a.open-btn:active{ transform:scale(.98); }
+  a.open-btn:hover{ background:#63f0bd; }
+  a.open-btn:active{ transform:scale(.98); background:var(--mint-dim); }
 
   .hint{
     margin-top:18px;
