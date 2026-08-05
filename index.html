@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>ชีตข้อมูล S45</title>
+<title>S45</title>
 
 <!-- ไอคอนหน้าจอโฮม: iPhone/iPad -->
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ชีตข้อมูล S45">
+<meta name="apple-mobile-web-app-title" content="S45">
 
 <!-- ไอคอนหน้าจอโฮม: Android/Chrome -->
 <link rel="manifest" href="manifest.json">
@@ -25,7 +25,6 @@
   :root{
     --bg:#101116;
     --panel:#181a22;
-    --panel-2:#1e212c;
     --border:#2a2d3a;
     --amber:#FFB238;
     --teal:#33D6B0;
@@ -33,19 +32,100 @@
     --muted:#8b8fa3;
   }
   *{box-sizing:border-box;}
-  html,body{
-    margin:0; height:100%;
+  html, body{
+    margin:0; padding:0; height:100%; width:100%;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Sarabun',sans-serif;
+    overflow:hidden;
+  }
+  #app{
+    display:flex;
+    flex-direction:column;
+    height:100%;
+    width:100%;
+  }
+
+  /* --- Tab bar --- */
+  #tabbar{
+    display:flex;
+    flex-shrink:0;
+    background:var(--panel);
+    border-bottom:1px solid var(--border);
+  }
+  .tab-btn{
+    flex:1;
+    border:none;
+    background:transparent;
+    color:var(--muted);
+    font-family:'Kanit',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    padding:14px 10px;
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+    transition:color .15s, border-color .15s;
+  }
+  .tab-btn.active{
+    color:var(--text);
+    border-bottom-color:var(--amber);
+  }
+
+  /* --- Panels --- */
+  #panels{
+    position:relative;
+    flex:1;
+    min-height:0;
+  }
+  .panel{
+    position:absolute;
+    inset:0;
+    display:none;
+  }
+  .panel.active{
+    display:block;
+  }
+
+  iframe{
+    border:none;
+    width:100%;
+    height:100%;
+    display:block;
+  }
+
+  #loader{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--bg);
+    color:var(--muted);
+    font-family:sans-serif;
+    font-size:14px;
+    flex-direction:column;
+    gap:14px;
+  }
+  #loader img{ width:56px; opacity:.9; }
+  .spin{
+    width:22px; height:22px;
+    border:3px solid var(--border);
+    border-top-color:var(--amber);
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* --- Sheet panel --- */
+  #panel-sheet{
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
     background:
       radial-gradient(ellipse 900px 500px at 85% 110%, rgba(51,214,176,.08), transparent 60%),
       radial-gradient(ellipse 700px 400px at 10% -10%, rgba(255,178,56,.07), transparent 60%),
       var(--bg);
-    color:var(--text);
-    font-family:'Sarabun',sans-serif;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:24px;
   }
+  #panel-sheet.active{ display:flex; }
+
   .card{
     width:100%;
     max-width:400px;
@@ -108,18 +188,61 @@
 </head>
 <body>
 
-<div class="card">
-  <img class="logo" src="icon-192.png" alt="S45 logo">
-  <p class="eyebrow">// WORK LOG</p>
-  <h1>ชีตข้อมูลงานที่ส่ง</h1>
-  <p class="desc">บันทึกงานทั้งหมดที่ส่งผ่านระบบ Video editor ส่งงานแล้ว แยกตามเดือนอัตโนมัติ</p>
+<div id="app">
 
-  <a class="open-btn" href="https://docs.google.com/spreadsheets/d/1VXyo_3HUCSWyVRSlwgcRmMZvYtsLWlL6MctC2TWg55o/edit" target="_blank" rel="noopener">
-    เปิด Google Sheet ↗
-  </a>
+  <div id="tabbar">
+    <button class="tab-btn active" data-tab="submit" onclick="switchTab('submit')">📤 ส่งงาน</button>
+    <button class="tab-btn" data-tab="sheet" onclick="switchTab('sheet')">📊 ดูชีต</button>
+  </div>
 
-  <p class="hint">ต้องล็อกอินด้วยบัญชี Google ที่มีสิทธิ์เข้าถึงชีตนี้อยู่แล้ว</p>
+  <div id="panels">
+
+    <!-- แท็บ 1: ฟอร์มส่งงาน -->
+    <div id="panel-submit" class="panel active">
+      <div id="loader">
+        <img src="icon-192.png" alt="โลโก้">
+        <div class="spin"></div>
+        <span>กำลังโหลด...</span>
+      </div>
+
+      <!--
+        แก้ตรงนี้: ใส่ Web app URL ของ Apps Script คุณ (ลิงก์ .../exec)
+        ถ้า deploy เวอร์ชันใหม่แบบ "New version" ลิงก์นี้จะไม่เปลี่ยน ไม่ต้องแก้ไฟล์นี้อีก
+      -->
+      <iframe
+        id="appFrame"
+        src="https://script.google.com/macros/s/AKfycbzbXW_DDJAieVQyi56MMT7V02oqU773i13DL5gnhDxW1OkY8Xy29BmpGJgDExI-Myfg/exec"
+        onload="document.getElementById('loader').style.display='none'"
+        allow="clipboard-write"
+      ></iframe>
+    </div>
+
+    <!-- แท็บ 2: ดูชีตข้อมูล -->
+    <div id="panel-sheet" class="panel">
+      <div class="card">
+        <img class="logo" src="icon-192.png" alt="S45 logo">
+        <p class="eyebrow">// WORK LOG</p>
+        <h1>ชีตข้อมูลงานที่ส่ง</h1>
+        <p class="desc">บันทึกงานทั้งหมดที่ส่งผ่านระบบ Video editor ส่งงานแล้ว แยกตามเดือนอัตโนมัติ</p>
+
+        <a class="open-btn" href="https://docs.google.com/spreadsheets/d/1VXyo_3HUCSWyVRSlwgcRmMZvYtsLWlL6MctC2TWg55o/edit" target="_blank" rel="noopener">
+          เปิด Google Sheet ↗
+        </a>
+
+        <p class="hint">ต้องล็อกอินด้วยบัญชี Google ที่มีสิทธิ์เข้าถึงชีตนี้อยู่แล้ว</p>
+      </div>
+    </div>
+
+  </div>
 </div>
+
+<script>
+  function switchTab(name){
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+  }
+</script>
 
 </body>
 </html>
