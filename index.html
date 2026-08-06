@@ -34,6 +34,12 @@
     --noise: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27140%27%20height%3D%27140%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.85%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27%20opacity%3D%270.05%27%2F%3E%3C%2Fsvg%3E");
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  *{ scrollbar-width:thin; scrollbar-color: rgba(62,232,168,.4) transparent; }
+  *::-webkit-scrollbar{ width:8px; height:8px; }
+  *::-webkit-scrollbar-track{ background:transparent; }
+  *::-webkit-scrollbar-thumb{ background:rgba(62,232,168,.35); border-radius:8px; }
+  *::-webkit-scrollbar-thumb:hover{ background:rgba(62,232,168,.55); }
+
   html, body{
     margin:0; padding:0; height:100%; width:100%;
     background:
@@ -44,6 +50,27 @@
     font-family:'Sarabun',sans-serif;
     overflow:hidden;
   }
+
+  /* --- Floating ambient orbs (behind everything, always on) --- */
+  .orbs{ position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+  .orb{
+    position:absolute; border-radius:50%;
+    background:radial-gradient(circle, rgba(62,232,168,.38), transparent 70%);
+    filter:blur(32px);
+    opacity:.55;
+    animation:orbFloat 16s ease-in-out infinite alternate;
+    will-change:transform;
+  }
+  .orb.o1{ width:230px; height:230px; top:-70px; left:-50px; animation-duration:17s; }
+  .orb.o2{ width:190px; height:190px; bottom:-60px; right:-30px; animation-duration:20s; animation-delay:-4s; }
+  .orb.o3{ width:150px; height:150px; top:38%; right:-70px; animation-duration:14s; animation-delay:-8s; }
+  .orb.o4{ width:170px; height:170px; bottom:18%; left:-80px; animation-duration:18s; animation-delay:-2s; }
+  @keyframes orbFloat{
+    0%{ transform:translate(0,0) scale(1); }
+    50%{ transform:translate(28px,-22px) scale(1.12); }
+    100%{ transform:translate(-18px,16px) scale(.95); }
+  }
+
   #app{
     display:flex;
     flex-direction:column;
@@ -51,6 +78,7 @@
     height:100dvh;
     width:100%;
     position:relative;
+    z-index:1;
   }
 
   /* --- Logo mark (shared, driven by the S45 flower logo) --- */
@@ -63,14 +91,30 @@
     flex-shrink:0;
   }
 
+  /* --- Ripple + press feedback (shared) --- */
+  .ripple-btn{ position:relative; overflow:hidden; transition:transform .12s ease; }
+  .ripple-btn:active{ transform:scale(.96); }
+  .ripple{
+    position:absolute;
+    border-radius:50%;
+    background:rgba(255,255,255,.38);
+    transform:scale(0);
+    opacity:.55;
+    pointer-events:none;
+    animation:rippleAnim .55s ease-out forwards;
+  }
+  @keyframes rippleAnim{ to{ transform:scale(2.6); opacity:0; } }
+
   /* --- Brand bar --- */
   #brandbar{
     display:flex;
     align-items:center;
     gap:10px;
     flex-shrink:0;
-    background:var(--panel);
-    border-bottom:1px solid var(--border);
+    background:rgba(14,21,18,.6);
+    backdrop-filter:blur(14px) saturate(140%);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);
+    border-bottom:1px solid rgba(255,255,255,.06);
     padding:10px 16px;
     padding-top:calc(10px + env(safe-area-inset-top));
   }
@@ -81,6 +125,34 @@
     font-size:15px;
     letter-spacing:.2px;
     color:var(--text);
+  }
+  .status-wrap{
+    margin-left:auto;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .status-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:.5px;
+    color:var(--muted);
+  }
+  .status-dot{
+    width:7px; height:7px;
+    border-radius:50%;
+    background:var(--mint);
+    box-shadow:0 0 7px rgba(62,232,168,.85);
+    animation:statusPulse 2s ease-in-out infinite;
+  }
+  .status-dot.offline{
+    background:#e05a5a;
+    box-shadow:0 0 7px rgba(224,90,90,.8);
+    animation:none;
+  }
+  @keyframes statusPulse{
+    0%,100%{ opacity:1; transform:scale(1); }
+    50%{ opacity:.5; transform:scale(.72); }
   }
 
   /* --- Offline banner --- */
@@ -99,12 +171,48 @@
   }
   .net-banner.show{ transform:translateY(0); }
 
+  /* --- Toasts --- */
+  .toast-host{
+    position:fixed;
+    left:50%;
+    bottom:calc(72px + env(safe-area-inset-bottom));
+    transform:translateX(-50%);
+    z-index:30;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    align-items:center;
+    pointer-events:none;
+  }
+  .toast{
+    background:rgba(14,21,18,.92);
+    border:1px solid var(--border);
+    color:var(--text);
+    font-family:'Sarabun',sans-serif;
+    font-size:12.5px;
+    padding:9px 16px;
+    border-radius:100px;
+    box-shadow:0 8px 24px rgba(0,0,0,.4);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    opacity:0;
+    transform:translateY(8px) scale(.96);
+    transition:opacity .25s ease, transform .25s ease;
+    display:flex; align-items:center; gap:8px;
+    white-space:nowrap;
+  }
+  .toast.show{ opacity:1; transform:translateY(0) scale(1); }
+  .toast .dot{ width:6px; height:6px; border-radius:50%; background:var(--mint); flex-shrink:0; }
+  .toast.error .dot{ background:#e05a5a; }
+
   /* --- Tab bar --- */
   #tabbar{
     display:flex;
     flex-shrink:0;
-    background:var(--panel);
-    border-bottom:1px solid var(--border);
+    background:rgba(14,21,18,.6);
+    backdrop-filter:blur(14px) saturate(140%);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);
+    border-bottom:1px solid rgba(255,255,255,.06);
     position:relative;
     z-index:10;
   }
@@ -125,7 +233,7 @@
     min-height:54px;
     cursor:pointer;
     touch-action:manipulation;
-    transition:color .15s;
+    transition:color .15s, transform .12s ease;
   }
   .tab-btn.active{ color:var(--mint); }
   .tab-icon{ width:19px; height:19px; }
@@ -179,21 +287,34 @@
     background: var(--noise), var(--bg);
     color:var(--muted);
     font-family:sans-serif;
-    font-size:14px;
+    font-size:13px;
     flex-direction:column;
-    gap:14px;
+    gap:16px;
     text-align:center;
     padding:24px;
   }
-  #loader .logo-mark{ width:56px; height:56px; opacity:.9; }
-  .spin{
-    width:22px; height:22px;
-    border:3px solid var(--border);
-    border-top-color:var(--mint);
-    border-radius:50%;
-    animation:spin .8s linear infinite;
+  #loader .logo-mark{ width:52px; height:52px; opacity:.9; }
+
+  .skeleton-wrap{
+    width:100%; max-width:300px;
+    display:flex; flex-direction:column; gap:12px;
   }
-  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .skeleton-bar{
+    height:14px;
+    border-radius:8px;
+    background:linear-gradient(90deg, rgba(255,255,255,.04) 25%, rgba(255,255,255,.10) 37%, rgba(255,255,255,.04) 63%);
+    background-size:400% 100%;
+    animation:shimmer 1.6s ease-in-out infinite;
+  }
+  .skeleton-bar.w1{ width:65%; height:20px; }
+  .skeleton-bar.w2{ width:100%; }
+  .skeleton-bar.w3{ width:82%; }
+  .skeleton-bar.w4{ width:55%; }
+  .skeleton-bar.tall{ height:68px; border-radius:12px; }
+  @keyframes shimmer{
+    0%{ background-position:200% 0; }
+    100%{ background-position:-200% 0; }
+  }
 
   .loader-error p{
     max-width:280px;
@@ -234,8 +355,10 @@
   .card{
     width:100%;
     max-width:400px;
-    background:var(--panel);
-    border:1px solid var(--border);
+    background:rgba(14,21,18,.55);
+    backdrop-filter:blur(18px) saturate(150%);
+    -webkit-backdrop-filter:blur(18px) saturate(150%);
+    border:1px solid rgba(62,232,168,.14);
     border-radius:18px;
     padding:40px 30px;
     text-align:center;
@@ -247,7 +370,7 @@
     margin:0 auto 20px;
     border-radius:20px;
     box-shadow:0 0 0 1px var(--border), 0 0 24px rgba(62,232,168,.18);
-    background-color:#0d1b16;
+    background-color:rgba(13,27,22,.6);
   }
   .eyebrow{
     font-family:'JetBrains Mono',monospace;
@@ -294,6 +417,17 @@
     color:#565a6b;
     line-height:1.6;
   }
+  .secure-note{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    margin:14px 0 0;
+    font-size:11px;
+    letter-spacing:.2px;
+    color:var(--muted);
+  }
+  .secure-note svg{ width:12px; height:12px; color:var(--mint-dim); flex-shrink:0; }
 
   /* --- Version watermark --- */
   #versionTag{
@@ -475,10 +609,18 @@
 
   @media (prefers-reduced-motion: reduce){
     #splash *{ animation-duration:.01ms !important; }
+    .orb{ animation:none !important; }
   }
 </style>
 </head>
 <body>
+
+<div class="orbs" aria-hidden="true">
+  <span class="orb o1"></span>
+  <span class="orb o2"></span>
+  <span class="orb o3"></span>
+  <span class="orb o4"></span>
+</div>
 
 <!-- ===================== SPLASH INTRO ===================== -->
 <div id="splash" role="dialog" aria-label="กำลังเข้าสู่ระบบ S45 Clinic">
@@ -519,24 +661,29 @@
     <h1 class="splash-title">S45 Clinic</h1>
   </div>
 
-  <button type="button" class="skip-btn">แตะเพื่อข้าม</button>
+  <button type="button" class="skip-btn ripple-btn">แตะเพื่อข้าม</button>
 </div>
 
 <div id="netBanner" class="net-banner">ไม่มีการเชื่อมต่ออินเทอร์เน็ต</div>
+<div id="toastHost" class="toast-host" aria-live="polite"></div>
 
 <div id="app">
 
   <div id="brandbar">
     <div class="logo-mark" role="img" aria-label="S45 Clinic"></div>
     <span class="brand-title-sm">S45 Clinic</span>
+    <span class="status-wrap" title="สถานะการเชื่อมต่อ">
+      <span class="status-label" id="statusLabel">ออนไลน์</span>
+      <span class="status-dot" id="statusDot"></span>
+    </span>
   </div>
 
   <div id="tabbar">
-    <button class="tab-btn active" data-tab="submit" onclick="switchTab('submit', this)">
+    <button class="tab-btn ripple-btn active" data-tab="submit" onclick="switchTab('submit', this)">
       <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M4 21h16a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1z"/></svg>
       <span>ส่งงาน</span>
     </button>
-    <button class="tab-btn" data-tab="sheet" onclick="switchTab('sheet', this)">
+    <button class="tab-btn ripple-btn" data-tab="sheet" onclick="switchTab('sheet', this)">
       <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/><path d="M15 9v12"/></svg>
       <span>ดูชีต</span>
     </button>
@@ -549,11 +696,17 @@
     <div id="panel-submit" class="panel active">
       <div id="loader">
         <div class="logo-mark" role="img" aria-label="โลโก้ S45 Clinic"></div>
-        <div class="spin" id="loaderSpin"></div>
-        <span id="loaderText">กำลังโหลด...</span>
+        <div class="skeleton-wrap" id="loaderSkeleton">
+          <div class="skeleton-bar w1"></div>
+          <div class="skeleton-bar w2"></div>
+          <div class="skeleton-bar w3"></div>
+          <div class="skeleton-bar tall"></div>
+          <div class="skeleton-bar w4"></div>
+        </div>
+        <span id="loaderText">กำลังโหลดฟอร์ม...</span>
         <div class="loader-error" id="loaderError" hidden>
           <p>โหลดฟอร์มไม่สำเร็จ ลองตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่อีกครั้ง</p>
-          <button type="button" class="retry-btn" onclick="retryLoad()">ลองใหม่</button>
+          <button type="button" class="retry-btn ripple-btn" onclick="retryLoad()">ลองใหม่</button>
         </div>
       </div>
 
@@ -577,9 +730,14 @@
         <h1>ชีตข้อมูลงานที่ส่ง</h1>
         <p class="desc">บันทึกงานทั้งหมดที่ส่งผ่านระบบ Video editor ส่งงานแล้ว แยกตามเดือนอัตโนมัติ</p>
 
-        <a class="open-btn" href="https://docs.google.com/spreadsheets/d/1VXyo_3HUCSWyVRSlwgcRmMZvYtsLWlL6MctC2TWg55o/edit" target="_blank" rel="noopener">
+        <a class="open-btn ripple-btn" href="https://docs.google.com/spreadsheets/d/1VXyo_3HUCSWyVRSlwgcRmMZvYtsLWlL6MctC2TWg55o/edit" target="_blank" rel="noopener">
           เปิด Google Sheet ↗
         </a>
+
+        <p class="secure-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          เชื่อมต่อกับ Google Sheets อย่างปลอดภัย
+        </p>
 
         <p class="hint">ต้องล็อกอินด้วยบัญชี Google ที่มีสิทธิ์เข้าถึงชีตนี้อยู่แล้ว</p>
       </div>
@@ -592,6 +750,48 @@
 
 <script>
   var loadTimeout;
+  var loadedToastShown = false;
+
+  function showToast(msg, type){
+    var host = document.getElementById('toastHost');
+    var t = document.createElement('div');
+    t.className = 'toast' + (type === 'error' ? ' error' : '');
+    var dot = document.createElement('span');
+    dot.className = 'dot';
+    var label = document.createElement('span');
+    label.textContent = msg;
+    t.appendChild(dot);
+    t.appendChild(label);
+    host.appendChild(t);
+    requestAnimationFrame(function(){ t.classList.add('show'); });
+    setTimeout(function(){
+      t.classList.remove('show');
+      setTimeout(function(){ t.remove(); }, 300);
+    }, 2400);
+  }
+
+  function addRipple(e){
+    var btn = e.currentTarget;
+    var rect = btn.getBoundingClientRect();
+    var size = Math.max(rect.width, rect.height);
+    var clientX = (e.clientX !== undefined && e.clientX !== 0) ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : rect.left + rect.width / 2);
+    var clientY = (e.clientY !== undefined && e.clientY !== 0) ? e.clientY : (e.touches && e.touches[0] ? e.touches[0].clientY : rect.top + rect.height / 2);
+    var x = clientX - rect.left - size / 2;
+    var y = clientY - rect.top - size / 2;
+    var span = document.createElement('span');
+    span.className = 'ripple';
+    span.style.width = span.style.height = size + 'px';
+    span.style.left = x + 'px';
+    span.style.top = y + 'px';
+    btn.appendChild(span);
+    span.addEventListener('animationend', function(){ span.remove(); });
+  }
+
+  document.querySelectorAll('.ripple-btn').forEach(function(btn){
+    btn.addEventListener('click', addRipple);
+  });
+
+  var tabLabels = { submit: 'ส่งงาน', sheet: 'ดูชีต' };
 
   function switchTab(name, btnEl){
     var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
@@ -601,17 +801,23 @@
 
     var idx = tabs.indexOf(btnEl);
     document.getElementById('tabIndicator').classList.toggle('idx-1', idx === 1);
+
+    showToast('เปิดแท็บ ' + (tabLabels[name] || name));
   }
 
   function onFrameLoad(){
     clearTimeout(loadTimeout);
     document.getElementById('loader').style.display = 'none';
+    if(!loadedToastShown){
+      loadedToastShown = true;
+      showToast('โหลดฟอร์มสำเร็จ');
+    }
   }
 
   function startLoadTimer(){
     clearTimeout(loadTimeout);
     loadTimeout = setTimeout(function(){
-      document.getElementById('loaderSpin').style.display = 'none';
+      document.getElementById('loaderSkeleton').style.display = 'none';
       document.getElementById('loaderText').style.display = 'none';
       document.getElementById('loaderError').hidden = false;
     }, 12000);
@@ -620,20 +826,33 @@
   function retryLoad(){
     var frame = document.getElementById('appFrame');
     document.getElementById('loaderError').hidden = true;
-    document.getElementById('loaderSpin').style.display = '';
+    document.getElementById('loaderSkeleton').style.display = '';
     document.getElementById('loaderText').style.display = '';
     document.getElementById('loader').style.display = 'flex';
+    showToast('กำลังลองโหลดใหม่อีกครั้ง');
     startLoadTimer();
     frame.src = frame.src;
   }
 
   startLoadTimer();
 
+  function setOnlineStatus(isOnline){
+    var dot = document.getElementById('statusDot');
+    var label = document.getElementById('statusLabel');
+    dot.classList.toggle('offline', !isOnline);
+    label.textContent = isOnline ? 'ออนไลน์' : 'ออฟไลน์';
+  }
+  setOnlineStatus(navigator.onLine !== false);
+
   window.addEventListener('offline', function(){
     document.getElementById('netBanner').classList.add('show');
+    setOnlineStatus(false);
+    showToast('ขาดการเชื่อมต่ออินเทอร์เน็ต', 'error');
   });
   window.addEventListener('online', function(){
     document.getElementById('netBanner').classList.remove('show');
+    setOnlineStatus(true);
+    showToast('เชื่อมต่ออินเทอร์เน็ตอีกครั้ง');
   });
 
   (function(){
