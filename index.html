@@ -338,6 +338,32 @@
   }
   .retry-btn:active{ background:var(--mint-dim); }
 
+  /* --- Email submit FAB --- */
+  .email-fab{
+    position:absolute;
+    right:16px;
+    bottom:calc(16px + env(safe-area-inset-bottom));
+    z-index:5;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(14,21,18,.85);
+    backdrop-filter:blur(14px) saturate(140%);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);
+    border:1px solid rgba(62,232,168,.35);
+    color:var(--mint);
+    font-family:'Kanit',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    padding:11px 16px;
+    border-radius:100px;
+    box-shadow:0 8px 24px rgba(0,0,0,.45), 0 0 0 1px rgba(62,232,168,.05);
+    cursor:pointer;
+    touch-action:manipulation;
+  }
+  .email-fab svg{ width:17px; height:17px; flex-shrink:0; }
+  .email-fab:active{ background:rgba(43,184,137,.18); }
+
   /* --- Sheet panel --- */
   #panel-sheet{
     display:flex;
@@ -720,6 +746,11 @@
         onload="onFrameLoad()"
         allow="clipboard-write"
       ></iframe>
+
+      <button type="button" id="emailFab" class="email-fab ripple-btn" onclick="sendWorkEmail()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        <span>ส่งงานทางอีเมล</span>
+      </button>
     </div>
 
     <!-- แท็บ 2: ดูชีตข้อมูล -->
@@ -832,6 +863,16 @@
     showToast('กำลังลองโหลดใหม่อีกครั้ง');
     startLoadTimer();
     frame.src = frame.src;
+  }
+
+  var WORK_EMAIL = 'sarapaho36@hotmail.com';
+
+  function sendWorkEmail(){
+    var subject = encodeURIComponent('ส่งงาน - S45 Clinic');
+    var today = new Date().toLocaleDateString('th-TH');
+    var body = encodeURIComponent('รายละเอียดงานที่ส่ง\nวันที่: ' + today + '\n');
+    window.location.href = 'mailto:' + WORK_EMAIL + '?subject=' + subject + '&body=' + body;
+    showToast('เปิดแอปอีเมลถึง ' + WORK_EMAIL);
   }
 
   startLoadTimer();
