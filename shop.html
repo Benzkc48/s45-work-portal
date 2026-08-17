@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Online | P.RANGSAN Stainless Steel</title>
+<meta name="description" content="Browse our full catalog and order Grade 304 stainless steel products online with secure checkout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/motion.css">
+</head>
+<body>
+<div id="pageCurtain"></div>
+<nav class="nav" id="mainNav">
+  <a href="index.html" class="nav-logo">P.RANGSAN</a>
+  <div class="nav-links">
+    <a href="about.html">About</a>
+    <a href="products.html">Products</a>
+    <a href="export.html">Export</a>
+    <a href="contact.html">Contact</a>
+    <a href="shop.html" class="active">Shop</a>
+    <a href="export.html" class="nav-cta">Enquire Now</a>
+  </div>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="about.html" class="mob-link">About</a>
+  <a href="products.html" class="mob-link">Products</a>
+  <a href="shop.html" class="mob-link">Shop</a>
+  <a href="export.html" class="mob-link">Export</a>
+  <a href="contact.html" class="mob-link">Contact</a>
+  <a href="export.html" class="nav-cta mob-link">Enquire Now</a>
+</div>
+
+<!-- SHOP CATALOG -->
+<section id="shop" class="shop-section" data-screen-label="Shop Catalog">
+  <div class="shop-header">
+    <p class="section-label">Shop Online · สั่งซื้อออนไลน์</p>
+    <h2 class="section-title">Our <em>Catalog</em></h2>
+    <div class="filter-tabs" id="filterTabs">
+      <button class="filter-tab active" data-filter="all">All</button>
+      <button class="filter-tab" data-filter="Tableware">Tableware</button>
+      <button class="filter-tab" data-filter="Decoration">Decoration</button>
+      <button class="filter-tab" data-filter="Wine Cooler">Wine Cooler</button>
+      <button class="filter-tab" data-filter="Catering">Catering</button>
+    </div>
+  </div>
+  <div class="catalog-grid" id="catalogGrid">
+    <!-- rendered by JS -->
+  </div>
+</section>
+
+<!-- FLOATING CART BUTTON -->
+<button class="cart-float" id="cartFloat" style="display:none;">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+    <line x1="3" y1="6" x2="21" y2="6"></line>
+    <path d="M16 10a4 4 0 0 1-8 0"></path>
+  </svg>
+  <span class="cart-count" id="cartCount" style="display:none;">0</span>
+</button>
+
+<!-- CART OVERLAY -->
+<div class="cart-overlay" id="cartOverlay"></div>
+
+<!-- CART DRAWER -->
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <h3>Your Cart · ตะกร้า</h3>
+    <button class="cart-close" id="cartClose">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">Your cart is empty<br>ตะกร้าว่างอยู่</div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none;">
+    <div class="cart-total">
+      <span class="cart-total-label">Total · รวม</span>
+      <span class="cart-total-amount" id="cartTotal">฿0 <small>THB</small></span>
+    </div>
+    <button class="checkout-btn" id="openCheckout">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkoutOverlay">
+  <div class="checkout-modal" id="checkoutModal">
+    <div class="modal-head">
+      <h3>Checkout · ชำระเงิน</h3>
+      <button class="cart-close" id="checkoutClose">✕</button>
+    </div>
+    <div class="modal-body" id="checkoutBody">
+      <div class="modal-section-title">Order Summary · สรุปคำสั่งซื้อ</div>
+      <div class="modal-order-summary" id="orderSummary"></div>
+
+      <div class="modal-section-title">Customer Info · ข้อมูลผู้ซื้อ</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name · ชื่อ-นามสกุล</label>
+          <input type="text" id="co-name" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label>Phone · โทรศัพท์</label>
+          <input type="tel" id="co-phone" placeholder="08x-xxx-xxxx">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="co-email" placeholder="your@email.com">
+      </div>
+
+      <div class="modal-section-title">Shipping Address · ที่อยู่จัดส่ง</div>
+      <div class="form-group">
+        <label>Address · ที่อยู่</label>
+        <input type="text" id="co-addr" placeholder="House / Street / District">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Province · จังหวัด</label>
+          <input type="text" id="co-prov" placeholder="Province">
+        </div>
+        <div class="form-group">
+          <label>Postcode · รหัสไปรษณีย์</label>
+          <input type="text" id="co-post" placeholder="10xxx">
+        </div>
+      </div>
+
+      <div class="modal-section-title">Payment · การชำระเงิน</div>
+      <div class="payment-options">
+        <div class="pay-opt selected" data-pay="transfer">
+          <div class="pay-opt-icon">🏦</div>
+          <div class="pay-opt-label">Bank Transfer</div>
+          <div class="pay-opt-sub">โอนเงิน</div>
+        </div>
+        <div class="pay-opt" data-pay="promptpay">
+          <div class="pay-opt-icon">📱</div>
+          <div class="pay-opt-label">PromptPay</div>
+          <div class="pay-opt-sub">พร้อมเพย์</div>
+        </div>
+      </div>
+
+      <button class="submit-order-btn" id="submitOrder">Confirm Order · ยืนยันคำสั่งซื้อ</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">P.RANGSAN STAINLESS STEEL</div>
+  <p class="footer-copy">© 2025 P.Rangsan Stainless Steel Ltd., Part. All rights reserved.</p>
+  <div class="social-links">
+    <a class="social-link" href="https://www.facebook.com/namkang.prangsan" target="_blank" title="Facebook">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+      </svg>
+    </a>
+  </div>
+</footer>
+
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/motion.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/shop.js"></script>
+</body>
+</html>
